@@ -1,86 +1,177 @@
-# Kraya — kit de démarrage (Brief 12)
+# 🚗 KARI — Car Rental Database
 
-Agence de location de voitures fictive à Nador. Vous concevez la base de données relationnelle à partir du cahier des charges et de l'export brut du cahier de Hassan.
+> A relational database designed to manage the daily operations of a small car rental agency in Nador, Morocco.
 
-> Toutes les données sont fictives : noms, téléphones, e-mails et immatriculations sont inventés.
+## 📌 Project Overview
 
-## Contenu
+**KARI** is a database design and SQL project developed as part of the YouCode training program.
 
-```
-kraya-starter/
-├── README.md                      ← ce fichier : règles de gestion
-├── README_TEMPLATE.md             ← modèle de README pour votre dépôt
-├── cahier_des_charges_kraya.pdf   ← besoin client, acteurs, questions métier
-└── data/                          ← export brut (CSV, séparateur ;, UTF-8)
-    ├── clients_brut.csv
-    ├── vehicules_brut.csv
-    ├── reservations_brut.csv
-    ├── paiements_brut.csv
-    └── entretiens_brut.csv
-```
+The project focuses on designing and implementing a relational database for a car rental agency that needs to manage its customers, vehicles, reservations, payments, and vehicle maintenance records.
 
-Il n'y a **pas** de schéma de départ : c'est à vous de le construire.
+The goal is to replace manual record-keeping with a structured database that ensures data consistency, reduces duplication, and makes information easier to retrieve and manage.
 
-## Attention : les données sont brutes
+## 🎯 Project Objectives
 
-Les CSV sont une recopie à la main du cahier papier. Ils ne sont **pas** prêts à être importés :
+- Design a relational database adapted to a car rental business.
+- Identify entities, attributes, primary keys, and foreign keys.
+- Define relationships and constraints between tables.
+- Create and populate the database using SQL scripts.
+- Write SQL queries to retrieve and analyze business information.
+- Ensure data integrity and consistency.
 
-- les références (`ref_carnet`, `ref`) sont celles du cahier, pas des clés primaires ;
-- les réservations désignent le client par son **téléphone** et le véhicule par son **immatriculation** : à vous de les transformer en clés étrangères ;
-- certaines lignes sont en double, certaines valeurs ne respectent pas les formats imposés, certaines colonnes n'appartiennent à aucune entité claire.
+## 🛠️ Technologies
 
-Chaque anomalie repérée doit être **corrigée ou écartée, et documentée** dans votre README. Rien n'est ignoré en silence.
+| Technology | Purpose |
+|---|---|
+| MySQL | Relational database management system |
+| SQL | Database creation, data manipulation, and querying |
+| dbdiagram.io | Entity Relationship Diagram (ERD) |
 
-## Formats imposés (toute la promo)
+## 🗂️ Database Structure
 
-| Donnée | Format | Exemple |
+**Database name:** `kari`
+
+The database contains five main tables:
+
+| Table | Description |
+|---|---|
+| `clients` | Stores customer information. |
+| `voitures` | Stores information about rental vehicles. |
+| `reservations` | Manages vehicle rental reservations. |
+| `paiements` | Records payments associated with reservations. |
+| `entretiens` | Tracks vehicle maintenance and servicing. |
+
+## 🔗 Entity Relationships
+
+The database uses the following relationships:
+
+| Relationship | Cardinality | Description |
 |---|---|---|
-| Date | `AAAA-MM-JJ` | `2026-12-14` |
-| Montant | centimes entiers | 350,00 DH → `35000` |
-| Immatriculation | `12345-A-6` | `48213-A-6` |
-| Téléphone | `06XXXXXXXX` | `0612345601` |
+| Clients → Reservations | 1:N | A client can make multiple reservations. |
+| Voitures → Reservations | 1:N | A vehicle can be associated with multiple reservations over time. |
+| Reservations → Paiements | 1:N | A reservation can have multiple payment records. |
+| Voitures → Entretiens | 1:N | A vehicle can have multiple maintenance records. |
 
-## Règles de gestion
+### Entity Relationship Diagram
 
-**Clients**
-- RG-01 — Un client est identifié de façon unique par son téléphone. L'e-mail est facultatif.
-- RG-02 — Nom, prénom et téléphone sont obligatoires.
+The ERD represents the database entities, their attributes, and the relationships between them.
 
-**Véhicules**
-- RG-03 — Une immatriculation est unique dans le parc.
-- RG-04 — Le prix par jour d'un véhicule est compris entre 20000 et 80000 centimes.
-- RG-05 — L'historique des locations doit être conservé : on ne doit pas pouvoir perdre les réservations passées d'un véhicule en le supprimant.
+![KARI Entity Relationship Diagram](docs/ERD.png)
 
-**Réservations**
-- RG-06 — Une réservation concerne exactement un client et un véhicule.
-- RG-07 — La date de fin est strictement postérieure à la date de début.
-- RG-08 — Le prix par jour est copié dans la réservation au moment où elle est créée (un changement de tarif ne modifie pas les réservations existantes). Il reste entre 20000 et 80000 centimes.
-- RG-09 — La caution est comprise entre 0 et 500000 centimes.
-- RG-10 — Statuts possibles : `en_attente` (valeur par défaut), `confirmee`, `en_cours`, `terminee`, `annulee`.
-- RG-11 — Un même client ne peut pas avoir deux réservations qui commencent le même jour.
-- RG-12 — Un véhicule ne peut pas être loué deux fois sur des périodes qui se chevauchent (hors réservations annulées). *Cette règle est difficile à garantir avec une simple contrainte SQL : expliquez dans votre README comment vous la vérifiez (requête de contrôle, au minimum).*
+## 📁 Project Structure
 
-**Paiements**
-- RG-13 — Un paiement est toujours rattaché à une réservation existante.
-- RG-14 — Une réservation peut avoir plusieurs paiements (acompte, solde). Le montant d'un paiement est strictement positif.
-- RG-15 — Un paiement n'a pas de sens sans sa réservation : si une réservation est supprimée, ses paiements le sont aussi.
-- RG-16 — Mode de paiement parmi `especes`, `carte`, `virement`.
+```text
+Kari/
+│
+├── database/
+│   ├── schema.sql
+│   ├── seed.sql
+│   └── queries.sql
+│
+├── docs/
+│   └── ERD.png
+│
+└── README.md
+```
 
-**Entretiens**
-- RG-17 — Un entretien est rattaché à un véhicule.
-- RG-18 — La date réalisée est vide tant que l'entretien n'est pas fait. Le coût est positif ou nul.
+## ⚙️ Installation & Setup
 
-## Chiffre d'affaires
+### Prerequisites
 
-Le chiffre d'affaires d'un mois correspond aux **paiements encaissés** pendant ce mois (date du paiement), pas au prix théorique des réservations. Si vous choisissez une autre définition, justifiez-la.
+- MySQL Server
+- MySQL Command Line Client or MySQL Workbench
+- Git
 
-## Volume minimal attendu dans `seed.sql`
+### 1. Clone the repository
 
-8 clients · 6 véhicules · 20 réservations · 12 paiements · 8 entretiens — cohérents entre eux.
+```bash
+git clone https://github.com/HolyAtomic/Kari-sql.git
+```
 
-## Pour démarrer
+```bash
+cd Kari
+```
 
-1. Lisez le PDF, puis ouvrez chaque CSV (tableur ou éditeur de texte).
-2. Listez entités, attributs, types et anomalies (US-01).
-3. Dessinez l'ERD (US-02) avant d'écrire la moindre ligne de SQL.
-4. Copiez `README_TEMPLATE.md` en `README.md` dans votre dépôt `kraya-<votre-nom>` et remplissez-le au fil du sprint.
+### 2. Create the database and tables
+
+Execute the schema script:
+
+```sql
+SOURCE database/schema.sql;
+```
+
+This script creates the database structure, including tables, primary keys, foreign keys, and constraints.
+
+### 3. Insert initial data
+
+Execute the seed script:
+
+```sql
+SOURCE database/seed.sql;
+```
+
+This script inserts the initial records into the database.
+
+### 4. Execute SQL queries
+
+Execute the queries script:
+
+```sql
+SOURCE database/queries.sql;
+```
+
+This script contains SQL queries used to retrieve and analyze information from the database.
+
+## 📊 SQL Queries
+
+The `queries.sql` file demonstrates different SQL operations, including:
+
+- Retrieving records from individual tables.
+- Selecting specific columns.
+- Filtering records using conditions.
+- Sorting results.
+- Combining related information.
+- Joining multiple tables.
+- Performing calculations and aggregations.
+- Analyzing rental and payment information.
+
+## 🧩 Database Design Principles
+
+The database was designed around the following principles:
+
+**1. Data Integrity**
+
+Primary keys and foreign keys establish relationships and maintain referential integrity between tables.
+
+**2. Data Consistency**
+
+Constraints help prevent invalid or inconsistent records.
+
+**3. Reduced Data Redundancy**
+
+Information is separated into dedicated tables to avoid unnecessary duplication.
+
+**4. Relational Structure**
+
+The database uses relationships to connect customers, vehicles, reservations, payments, and maintenance records.
+
+## 🧪 Testing
+
+The database can be tested by executing the SQL scripts in the following order:
+
+1. `schema.sql` — Create the database structure.
+2. `seed.sql` — Insert initial records.
+3. `queries.sql` — Execute and verify the SQL queries.
+
+Each script should execute successfully without unexpected SQL errors.
+
+## 👨‍💻 Author
+
+**Oussama Jrhaider**
+
+- GitHub: [@HolyAtomic](https://github.com/HolyAtomic)
+- LinkedIn: [Oussama Jrhaider](https://www.linkedin.com/in/oussama-jrhaider-a0b106281)
+
+## 📄 License
+
+This project was developed for educational purposes as part of the YouCode training program.
